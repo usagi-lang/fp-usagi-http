@@ -1,6 +1,6 @@
 {
   "name": "@usagi-lang/fp-usagi-http",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "우사기랭으로 쓴 HTTP 모듈. 처리 함수를 조합해서 웹 서버를 만듭니다",
   "keywords": [
     "esolang",

@@ -4,6 +4,15 @@
 
 ## 다음 버전
 
+## [0.1.1] - 2026-12-24
+
+동작은 0.1.0과 같습니다.
+
+### 변경
+
+- README의 소개를 다듬었습니다.
+- 이 버전부터 토큰 없이 GitHub Actions가 npm에 올리고(trusted publishing), 출처 증명(provenance)이 붙습니다.
+
 ## [0.1.0] - 2026-12-24
 
 첫 버전입니다. 우사기랭으로 웹 서버를 만들 수 있습니다.
@@ -16,4 +25,5 @@
 - **`ura-http` 명령.** 서버를 띄우고, 실행 전 검사(`check`)와 포트 없는 테스트(`test`)를 합니다.
 - 요청 해석, UTF-8 변환, 응답 만들기를 우사기랭으로 썼습니다.
 
+[0.1.1]: https://github.com/usagi-lang/fp-usagi-http/releases/tag/v0.1.1
 [0.1.0]: https://github.com/usagi-lang/fp-usagi-http/releases/tag/v0.1.0
