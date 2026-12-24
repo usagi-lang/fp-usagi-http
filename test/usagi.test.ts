@@ -13,7 +13,7 @@ describe('우사기랭 테스트', () => {
   for (const path of files('test/')) {
     test(path, () => {
       const source = read(path);
-      assert.ok(source.includes('\n푸루! '), '확인하는 문이 필요합니다');
+      assert.ok(source.includes('\n푸루! '), '푸루! 테스트가 필요합니다');
       try {
         new Session({ write: () => {}, read: () => -1, hosts: MODULES }).run(source, path);
       } catch (err) {
@@ -30,7 +30,7 @@ describe('우사기랭 파일', () => {
     for (const path of paths) assert.deepEqual(check(read(path), { file: path, hosts: MODULES }), [], path);
   });
 
-  test('정리된 모양이다', () => {
+  test('포맷이 맞다', () => {
     assert.equal(execFileSync('npx', ['--no-install', 'ura', 'fmt', '--check', 'yaha', 'examples', 'test'], { cwd: root, encoding: 'utf8' }), '');
   });
 

@@ -11,16 +11,16 @@ import pkg from '../package.json' with { type: 'json' };
 const USAGE = `우사기랭 HTTP ${pkg.version} — 우라-야하!
 
 사용법:
-  ura-http <파일.yaha> [인자…]   서버를 띄움 (인자는 '야푸푸푸푸'로 받음)
+  ura-http <파일.yaha> [인자…]   서버를 실행 (인자는 '야푸푸푸푸'로 받음)
   ura-http check <파일.yaha…>    실행하지 않고 오류와 경고를 찾음 (오류가 있으면 1로 끝남)
-  ura-http test <파일.yaha…>     포트를 열지 않고 실행해서 '푸루!'로 쓴 확인을 돌림 (틀리면 1로 끝남)
+  ura-http test <파일.yaha…>     포트를 열지 않고 '푸루!' 테스트를 실행 (실패하면 1로 끝남)
   ura-http --version             버전 보기
 
 옵션:
   --port <번호>      파일에 적은 포트 대신 쓸 포트 (0이면 빈 포트를 고름)
   --host <주소>      연결을 받을 주소 (기본 127.0.0.1)
-  --timeout <ms>     요청 하나를 처리할 시간 (기본 1000)
-  --dev              오류 내용을 응답 본문에도 보여 줌`;
+  --timeout <ms>     핸들러 타임아웃 (기본 1000)
+  --dev              오류 내용을 응답 바디에도 보여 줌`;
 
 function whole(name: string, text: string | undefined, most: number, least = 0): number | undefined {
   if (text === undefined) return undefined;
@@ -59,7 +59,7 @@ function verify(files: string[]): number {
     });
     try {
       session.run(readFileSync(file, 'utf8'), basename(file));
-      console.log(`야하! ${file} 확인 끝!`);
+      console.log(`야하! ${file} 테스트 통과!`);
     } catch (err) {
       if (!(err instanceof UsagiError)) throw err;
       console.error(explain(err));

@@ -17,9 +17,9 @@ export type Reply =
 
 const REFUSALS: [number, string][] = [
   [400, '잘못된 요청입니다.'],
-  [408, '요청을 다 받기 전에 시간이 지났습니다.'],
-  [413, '본문이 너무 큽니다.'],
-  [431, '요청 머리가 너무 큽니다.'],
+  [408, '요청 수신 시간이 초과됐습니다.'],
+  [413, '요청 바디가 너무 큽니다.'],
+  [431, '요청 헤더가 너무 큽니다.'],
   [500, '서버에서 오류가 났습니다.'],
   [501, '지원하지 않는 요청입니다.'],
   [503, '요청이 너무 많습니다. 잠시 뒤에 다시 보내 주세요.'],
@@ -28,11 +28,11 @@ const REFUSALS: [number, string][] = [
 
 const WRONG = [
   '',
-  '응답은 [상태 코드, 헤더, 본문] 모양이어야 한대!',
+  '응답은 [상태 코드, 헤더, 바디] 형식이어야 한대!',
   '응답의 상태 코드는 200부터 599까지의 정수여야 한대!',
   "응답의 헤더는 딕셔너리여야 한대! 헤더가 없으면 '피야'를 쓰면 돼.",
-  '응답의 헤더 이름과 값은 문자열이어야 하고, 줄바꿈처럼 헤더에 쓸 수 없는 글자는 안 된대!',
-  "응답의 본문은 문자열이어야 한대! 정수라면 '미이야하'로 문자열로 바꾸면 돼.",
+  '응답의 헤더 이름과 값은 문자열이어야 하고, 개행처럼 헤더에 쓸 수 없는 문자는 안 된대!',
+  "응답의 바디는 문자열이어야 한대! 정수라면 '미이야하'로 문자열로 바꾸면 돼.",
 ];
 
 const { file, args, dev } = workerData as Setup;
@@ -82,10 +82,10 @@ const [view, call] = module(SERVER);
 function start(): { port: number; state: Value; handle: Func; count: Value } {
   const name = basename(file);
   const [where, state, handle, count] = items(session.invoke(view, [session.run(readFileSync(file, 'utf8'), name)]));
-  if (where === undefined) throw new UsagiError(`${name}에서 서버가 안 나왔대! 맨 위에서 '푸루야'로 http 모듈의 서버를 반환하면 돼`);
+  if (where === undefined) throw new UsagiError(`${name}에서 서버가 안 나왔대! 최상위에서 '푸루야'로 http 모듈의 서버를 반환하면 돼`);
   if (typeof where !== 'bigint' || where < 0n || where > 65535n) throw new UsagiError(`포트는 0부터 65535까지의 정수여야 하는데 ${brief(where)}... 이건 아니래!`);
-  if (!isFunction(handle)) throw new UsagiError(`처리 함수 자리에 ${brief(handle)}... 함수가 와야 한대!`);
-  if (arity(handle) !== Number(count)) throw new UsagiError(`처리 함수는 매개변수가 ${count}개여야 하는데 ${arity(handle)}개네!`);
+  if (!isFunction(handle)) throw new UsagiError(`핸들러 자리에 ${brief(handle)}... 함수가 와야 한대!`);
+  if (arity(handle) !== Number(count)) throw new UsagiError(`핸들러는 매개변수가 ${count}개여야 하는데 ${arity(handle)}개네!`);
   return { port: Number(where), state, handle, count };
 }
 
@@ -96,7 +96,7 @@ function answer(head: Value[], body: Uint8Array, date: string, server: ReturnTyp
   const when = toValue(date);
   try {
     const [state, response] = items(session.invoke(call, [server.count, server.handle, server.state, filled]));
-    if (response === undefined) throw new UsagiError('상태 서버의 처리 함수는 [새 상태, 응답]을 반환해야 한대!');
+    if (response === undefined) throw new UsagiError('스테이트풀 서버의 핸들러는 [새 상태, 응답]을 반환해야 한대!');
     const wrong = Number(session.invoke(check, [response]));
     if (wrong) throw new UsagiError(`${WRONG[wrong]} 나온 응답은 ${brief(response)}`);
     const sent = bytes(session.invoke(render, [response, bare, when]));

@@ -57,7 +57,7 @@ describe('Node와 같은 결과', () => {
     }
   });
 
-  test('주소의 경로와 쿼리', () => {
+  test('URL의 경로와 쿼리', () => {
     const pick = random(13);
     const word = () => Array.from({ length: 1 + pick(4) }, () => [...CHARS, '/', '&', '=', '+', '%', '?', '#'][pick(CHARS.length + 7)]).join('');
     for (let k = 0; k < 600; k++) {

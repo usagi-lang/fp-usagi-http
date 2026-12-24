@@ -14,7 +14,7 @@ body:
       label: 어디서 일어났나요?
       options:
         - ura-http 명령
-        - 우사기랭 모듈 (서버, 길, 응답, 요청)
+        - 우사기랭 모듈 (서버, 라우트, 응답, 요청)
         - JS의 serve
     validations:
       required: true
@@ -32,7 +32,7 @@ body:
     id: input
     attributes:
       label: 보낸 요청
-      description: 주소와 메서드, 본문을 적어 주세요. `curl -i` 명령이면 가장 좋습니다.
+      description: URL과 메서드, 바디를 적어 주세요. `curl -i` 명령이면 가장 좋습니다.
       render: text
 
   - type: textarea
