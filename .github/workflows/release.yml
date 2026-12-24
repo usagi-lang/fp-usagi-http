@@ -1,0 +1,96 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      state: ${{ steps.version.outputs.state }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: 새 버전인지 확인
+        id: version
+        run: |
+          tag="v$(node -p "require('./package.json').version")"
+          found="$(git ls-remote origin "refs/tags/$tag")"
+          case "${found%%[[:space:]]*}" in
+            '') state=new ;;
+            "$GITHUB_SHA") state=current ;;
+            *) state=old ;;
+          esac
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "state=$state" >> "$GITHUB_OUTPUT"
+          echo "$tag: $state"
+
+  release:
+    needs: version
+    if: needs.version.outputs.state == 'new'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+      - run: pnpm typecheck
+      - run: pnpm pack:check
+      - run: node scripts/release-notes.ts "$TAG" > notes.md
+      - run: gh release create "$TAG" --target "$GITHUB_SHA" --title "우사기랭 HTTP $TAG" --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  npm:
+    needs: [version, release]
+    if: ${{ !cancelled() && (needs.release.result == 'success' || (needs.release.result == 'skipped' && needs.version.outputs.state == 'current')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - name: npm 11.5.1 이상
+        run: |
+          node -e "const [a, b, c] = process.argv[1].split('.').map(Number); process.exit(a > 11 || (a === 11 && (b > 5 || (b === 5 && c >= 1))) ? 0 : 1)" "$(npm --version)" || npm install -g npm@11
+          npm --version
+      - name: 이미 올라간 버전인지 확인
+        id: published
+        run: |
+          name="@usagi-lang/fp-usagi-http"
+          if ! npm view "$name" name > /dev/null 2>&1; then
+            echo "done=true" >> "$GITHUB_OUTPUT"
+            echo "::notice::$name이 아직 npm에 없습니다. 첫 버전은 직접 올려야 합니다. RELEASING.md를 보세요."
+          elif npm view "$name@${TAG#v}" version > /dev/null 2>&1; then
+            echo "done=true" >> "$GITHUB_OUTPUT"
+            echo "$name@${TAG#v}은 이미 npm에 있어서 배포를 건너뜁니다."
+          else
+            echo "done=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.published.outputs.done == 'false'
+        run: npm publish
