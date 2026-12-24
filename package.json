@@ -1,0 +1,65 @@
+{
+  "name": "@usagi-lang/fp-usagi-http",
+  "version": "0.1.0",
+  "description": "우사기랭으로 쓴 HTTP 모듈. 처리 함수를 조합해서 웹 서버를 만듭니다",
+  "keywords": [
+    "esolang",
+    "functional",
+    "http",
+    "server",
+    "usagi",
+    "yaha"
+  ],
+  "type": "module",
+  "bin": {
+    "ura-http": "lib/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "yaha",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "start": "node src/cli.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc",
+    "fmt": "ura fmt yaha examples test",
+    "fmt:check": "ura fmt --check yaha examples test",
+    "build": "tsc -p tsconfig.build.json",
+    "prepack": "npm run build",
+    "pack:check": "node scripts/pack-check.ts",
+    "release:notes": "node scripts/release-notes.ts"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/usagi-lang/fp-usagi-http#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/usagi-lang/fp-usagi-http.git"
+  },
+  "bugs": {
+    "url": "https://github.com/usagi-lang/fp-usagi-http/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "packageManager": "pnpm@10.8.0",
+  "dependencies": {
+    "@usagi-lang/fp-usagi": "^0.15.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "typescript": "^7.0.2"
+  }
+}

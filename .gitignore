@@ -1,0 +1,4 @@
+node_modules/
+lib/
+.claude/
+.DS_Store
