@@ -63,7 +63,7 @@ export class Engine {
         void worker.terminate();
         reject(new Stopped(message));
       };
-      const slow = setTimeout(() => fail(`하아? 하아? 서버 파일이 ${this.limit / 1000}초가 지나도 안 끝나서 멈췄어! 맨 위에 끝나지 않는 코드가 있는지 볼까?`), this.limit);
+      const slow = setTimeout(() => fail(`하아? 하아? 서버 파일이 ${this.limit / 1000}초가 지나도 안 끝나서 멈췄어! 최상위에 끝나지 않는 코드가 있는지 볼까?`), this.limit);
       this.worker = worker;
       worker.on('message', (reply: Reply) => {
         if (reply.kind === 'log') return this.log(reply.text);
@@ -111,7 +111,7 @@ export class Engine {
     void this.worker?.terminate();
     this.worker = null;
     this.booting = null;
-    this.log(`${reason} 서버 파일을 다시 불러올게. 상태 서버라면 상태는 처음으로 돌아가!\n`);
+    this.log(`${reason} 서버 파일을 다시 불러올게. 스테이트풀 서버라면 상태는 초기화돼!\n`);
     this.settle((job) => job.reject(new Stopped(reason)));
   }
 }

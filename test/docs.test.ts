@@ -31,7 +31,7 @@ describe('문서', () => {
   });
 
   test('README의 제한이 실제 값과 맞다', () => {
-    for (const row of [`| 요청 머리 | ${LIMITS.head / 1024}KB |`, `| 요청 본문 | ${LIMITS.body / 1024}KB |`, `| 요청을 다 받는 시간 | ${LIMITS.receive / 1000}초 |`, `| 기다리는 요청 | ${LIMITS.queue}개 |`]) assert.ok(readme.includes(row), row);
+    for (const row of [`| 요청 헤더 | ${LIMITS.head / 1024}KB |`, `| 요청 바디 | ${LIMITS.body / 1024}KB |`, `| 요청 수신 타임아웃 | ${LIMITS.receive / 1000}초 |`, `| 요청 대기열 | ${LIMITS.queue}개 |`]) assert.ok(readme.includes(row), row);
   });
 
   test('README가 가리키는 파일이 있다', () => {

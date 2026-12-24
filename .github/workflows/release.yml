@@ -83,10 +83,7 @@ jobs:
         id: published
         run: |
           name="@usagi-lang/fp-usagi-http"
-          if ! npm view "$name" name > /dev/null 2>&1; then
-            echo "done=true" >> "$GITHUB_OUTPUT"
-            echo "::notice::$name이 아직 npm에 없습니다. 첫 버전은 직접 올려야 합니다. RELEASING.md를 보세요."
-          elif npm view "$name@${TAG#v}" version > /dev/null 2>&1; then
+          if npm view "$name@${TAG#v}" version > /dev/null 2>&1; then
             echo "done=true" >> "$GITHUB_OUTPUT"
             echo "$name@${TAG#v}은 이미 npm에 있어서 배포를 건너뜁니다."
           else

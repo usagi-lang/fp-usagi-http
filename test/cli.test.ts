@@ -39,7 +39,7 @@ describe('ura-http', () => {
     assert.deepEqual([help.code, empty.code], [0, 1]);
   });
 
-  test('서버를 띄우고 Ctrl+C로 끝낸다', async () => {
+  test('서버를 실행하고 Ctrl+C로 끝낸다', async () => {
     const server = start(example('hello'), '--port', '0');
     assert.equal(await (await fetch(await server.address())).text(), '우라! 야하!');
     server.child.kill('SIGINT');
@@ -69,7 +69,7 @@ describe('ura-http', () => {
     taken.close();
   });
 
-  test('check는 http 모듈 안까지 보고, test는 포트 없이 확인을 돌린다', async () => {
+  test('check는 http 모듈 안까지 보고, test는 포트 없이 테스트를 실행한다', async () => {
     const wrong = join(folder, 'wrong.yaha');
     writeFileSync(wrong, '미야아아 유후 우 야 야푸푸푸푸푸 이야하!!\n미이이야하 야앗 우 우이\n푸루! 야하! 야하!!\n');
     writeFileSync(join(folder, '우랏.yaha'), '푸루야 이 유후후후후후후\n');
@@ -78,6 +78,6 @@ describe('ura-http', () => {
     const [bad, good, failed, passed] = await Promise.all([start('check', wrong), start('check', right, example('router')), start('test', wrong), start('test', right)].map(({ ended }) => ended));
     assert.match(bad.err, /'야앗'에 넘긴 함수는 매개변수가 1개여야 하는데 2개네!/);
     assert.deepEqual([bad.code, good.code, good.err, failed.code, passed.code], [1, 0, '', 1, 0]);
-    assert.equal(passed.out, `야하! ${right} 확인 끝!\n`);
+    assert.equal(passed.out, `야하! ${right} 테스트 통과!\n`);
   });
 });

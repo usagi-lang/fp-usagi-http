@@ -6,10 +6,10 @@ const FILES = [
   ['응답', 'response'],
   ['요청', 'request'],
   ['UTF-8', 'utf8'],
-  ['주소 해석', 'target'],
-  ['머리 해석', 'head'],
-  ['요청 받기', 'receive'],
-  ['응답 보내기', 'send'],
+  ['URL 파싱', 'target'],
+  ['헤더 파싱', 'head'],
+  ['요청 검증', 'receive'],
+  ['응답 직렬화', 'send'],
   ['서버', 'server'],
 ];
 
